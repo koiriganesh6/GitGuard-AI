@@ -28,6 +28,7 @@ const envSchema = z.object({
   GITHUB_CALLBACK_URL: z.string().url('GITHUB_CALLBACK_URL must be a valid URL'),
 
   MONGODB_URI: z.string().url('MONGODB_URI must be a valid MongoDB URI'),
+  WEBHOOK_URL: z.string().url('WEBHOOK_URL must be a valid URL').optional().default('https://gitguard-ai-l5w1.onrender.com'),
 
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('7d'),
