@@ -97,7 +97,7 @@ export const applyCommentSuggestion = async (
   const { commentId } = req.params;
   try {
     const { id: userId } = (req as AuthenticatedRequest).user;
-    const { findingId } = req.body;
+    const { findingId, file, line } = req.body;
 
     if (!findingId) {
       res
@@ -143,6 +143,8 @@ export const applyCommentSuggestion = async (
       commentId,
       findingId,
       userId,
+      file,
+      line: line ? parseInt(line, 10) : undefined,
     });
 
     res.status(200).json(result);

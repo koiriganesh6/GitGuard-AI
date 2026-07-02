@@ -49,9 +49,16 @@ export const getCommentByReview = async (reviewId: string): Promise<any> => {
   return data.comment;
 };
 
-export const applySuggestion = async (commentId: string, findingId: string): Promise<any> => {
+export const applySuggestion = async (
+  commentId: string,
+  findingId: string,
+  file?: string,
+  line?: number,
+): Promise<any> => {
   const { data } = await api.post<{ success: boolean; commitSha?: string }>(`/comments/${commentId}/apply`, {
     findingId,
+    file,
+    line,
   });
   return data;
 };

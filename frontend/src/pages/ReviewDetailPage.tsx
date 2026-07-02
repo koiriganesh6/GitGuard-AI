@@ -184,7 +184,7 @@ const FindingCard: React.FC<FindingCardProps> = ({
 
     setApplying(true);
     try {
-      const result = await applySuggestion(commentId, findingId);
+      const result = await applySuggestion(commentId, findingId, finding.file, finding.line);
       if (result.success) {
         toast.success('✅ Suggestion Applied', 'Fix committed successfully to your repository on GitHub.');
         onApplySuccess(findingId, result.commitSha || '');

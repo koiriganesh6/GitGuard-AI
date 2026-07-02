@@ -149,12 +149,16 @@ export async function applySuggestion(params: {
   commentId: string;
   findingId: string;
   userId: string;
+  file?: string;
+  line?: number;
 }): Promise<{ success: boolean; commitSha: string }> {
-  const { octokit, commentId, findingId, userId } = params;
+  const { octokit, commentId, findingId, userId, file: paramFile, line: paramLine } = params;
   const log = logger.child({
     module: 'suggestionService.applySuggestion',
     commentId,
     findingId,
+    file: paramFile,
+    line: paramLine,
   });
 
   // 1. Find the GitHubComment document
@@ -173,6 +177,32 @@ export async function applySuggestion(params: {
   let targetFinding = review.findings.find(
     (f: IFinding) => f._id?.toString() === findingId || f.id === findingId,
   );
+
+  // Fallback 1: Match by exact file and line from the frontend if exact ID failed
+  if (!targetFinding && paramFile && paramLine) {
+    targetFinding = review.findings.find(
+      (f: IFinding) => f.file === paramFile && f.line === paramLine,
+    );
+    if (targetFinding) {
+      log.info({ paramFile, paramLine }, 'Matched finding using frontend file and line fallback');
+    }
+  }
+
+  // Fallback 2: Match by closest line in the same file if line numbers shifted slightly
+  if (!targetFinding && paramFile && paramLine) {
+    const fileFindings = review.findings.filter((f: IFinding) => f.file === paramFile);
+    if (fileFindings.length > 0) {
+      targetFinding = fileFindings.reduce((closest, current) => {
+        const closestDist = Math.abs(closest.line - paramLine);
+        const currentDist = Math.abs(current.line - paramLine);
+        return currentDist < closestDist ? current : closest;
+      });
+      log.info(
+        { paramFile, paramLine, matchedLine: targetFinding.line },
+        'Matched finding using closest line distance fallback',
+      );
+    }
+  }
 
   // Fallback: if exact ID match fails (e.g. review was re-analyzed with new _ids),
   // try to find by file+line from the inlineComments on the comment document
