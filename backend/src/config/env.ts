@@ -46,7 +46,9 @@ const envSchema = z.object({
     .enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent'])
     .default('info'),
 
-  // Redis (BullMQ)
+  // Redis (BullMQ) — either supply REDIS_URL (full connection string from Upstash)
+  // OR supply REDIS_HOST + REDIS_PORT + REDIS_PASSWORD individually.
+  REDIS_URL: z.string().optional().default(''),
   REDIS_HOST: z.string().default('localhost'),
   REDIS_PORT: z
     .string()

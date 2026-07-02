@@ -61,10 +61,10 @@ export const getReviews = async (
 
     const skip = (page - 1) * limit;
 
-    const totalItems = await Review.countDocuments();
+    const totalItems = await Review.countDocuments(filter);
     const totalPages = Math.ceil(totalItems / limit);
 
-    const reviews = await Review.find()
+    const reviews = await Review.find(filter)
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
